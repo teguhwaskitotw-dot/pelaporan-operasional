@@ -37,7 +37,7 @@ async function api(action, data, opsi) {
 
 const urai = t => t.r.map(b => Object.fromEntries(t.k.map((k, i) => [k, b[i]])));
 function terima(j) {
-  Object.assign(D, { siap: true, v: j.v, batas: j.batas, user: j.user, app: j.app, nama: j.nama, kategori: j.kategori, users: j.users, saldoAwal: j.saldoAwal, pengajuan: urai(j.pengajuan), laporan: urai(j.laporan), mutasi: urai(j.mutasi) });
+  Object.assign(D, { siap: true, v: j.v, batas: j.batas, user: j.user, app: j.app, nama: j.nama, kategori: j.kategori, users: j.users, saldoAwal: j.saldoAwal, terhapus: j.terhapus || [], pengajuan: urai(j.pengajuan), laporan: urai(j.laporan), mutasi: urai(j.mutasi) });
   berubah(); simpanLokal();
 }
 function berubah() {
@@ -56,7 +56,7 @@ function pulihkanLokal() { try { const o = JSON.parse(localStorage.getItem('po_d
 function gabung(j) {
   const g = (nama, kunci) => (j[nama] || []).forEach(b => { const i = D[nama].findIndex(x => x[kunci] === b[kunci]); if (i < 0) D[nama].push(b); else D[nama][i] = Object.assign({}, D[nama][i], b); });
   g('pengajuan', 'id_pengajuan'); g('laporan', 'id_laporan'); g('mutasi', 'referensi'); g('kategori', 'id_kategori'); g('users', 'id_user');
-  Object.keys(j.hapus || {}).forEach(k => { const f = k === 'mutasi' ? 'referensi' : 'id_laporan'; D[k] = D[k].filter(x => !j.hapus[k].includes(x[f])); });
+  Object.keys(j.hapus || {}).forEach(k => { const f = { mutasi: 'referensi', laporan: 'id_laporan', pengajuan: 'id_pengajuan' }[k]; D[k] = D[k].filter(x => !j.hapus[k].includes(x[f])); });
   (j.users || []).forEach(u => { D.nama[u.id_user] = u.nama; if (u.id_user === D.user.id_user) D.user = u; });
   if (j.user) { D.user = j.user; D.nama[j.user.id_user] = j.user.nama; }
   if (j.v) D.v = j.v;

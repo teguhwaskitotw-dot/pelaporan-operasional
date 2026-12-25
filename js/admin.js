@@ -52,6 +52,14 @@ A.hapusLap = async id => {
     toast(`${id} dihapus dan saldo dikembalikan.`);
   } catch (er) { toast(er.message, true); }
 };
+A.hapusPj = async id => {
+  const p = pengajuanId(id), masuk = p.status === 'DISETUJUI', v = await mintaAlasan(`Hapus ${id}?`, `${masuk ? `${rp(p.nominal)} akan dicabut dari Saldo ${NAMA_JENIS[p.jenis]} ${e(D.nama[p.id_user])}, dan staff dapat mengajukan ulang.` : 'Pengajuan akan hilang dari aplikasi. Saldo tidak berubah.'}`, 'Hapus Pengajuan', 'b');
+  if (!v) return; tutupRincian(); tutupPanel(); if (S.pj === id) S.pj = ''; if (S.rinci === id) S.rinci = '';
+  try {
+    await tulis('pengajuan.hapus', { id_pengajuan: id, alasan: v.alasan }, () => { D.pengajuan = D.pengajuan.filter(x => x.id_pengajuan !== id); D.mutasi = D.mutasi.filter(m => m.referensi !== id); });
+    toast(`${id} dihapus. Staff akan diberi tahu.`);
+  } catch (er) { toast(er.message, true); }
+};
 A.bukaLapor = async id => {
   const p = pengajuanId(id), v = await mintaAlasan(`Buka kembali ${id}?`, `${e(D.nama[p.id_user])} dapat menambah laporan lagi. Laporan yang sudah ada tetap berlaku; hapus laporan yang salah bila perlu.`, 'Buka Kembali');
   if (!v) return; tutupRincian();
