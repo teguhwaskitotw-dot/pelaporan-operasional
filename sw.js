@@ -1,6 +1,6 @@
 /* Menyimpan berkas tampilan di perangkat supaya aplikasi terbuka seketika.
    Setiap kali mengubah berkas frontend (selain config.js), naikkan angka VERSI. Data transaksi tidak disimpan di sini. */
-const VERSI = 'po-1.0.0';
+const VERSI = 'po-1.1.0';
 const BERKAS = ['./', 'index.html', 'css/style.css', 'js/tema.js', 'js/ikon.js', 'js/data.js', 'js/ui.js', 'js/ekspor.js', 'js/staff.js', 'js/admin.js', 'js/app.js',
   'js/config.js', 'assets/inter.woff2', 'assets/ikon.svg', 'manifest.json', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSI).then(c => c.addAll(BERKAS.map(b => new Request(b, { cache: 'reload' })))).then(() => self.skipWaiting())));

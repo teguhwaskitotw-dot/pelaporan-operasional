@@ -17,7 +17,7 @@ const ava = (id, nama) => { let h = 0; for (const c of String(id)) h = (h * 31 +
 const NAMA_STATUS = { MENUNGGU: 'Menunggu', DISETUJUI: 'Disetujui', REVISI: 'Revisi', DITOLAK: 'Ditolak', BELUM: 'Belum Dilaporkan', SUDAH: 'Sudah Dilaporkan' };
 const statusPj = p => p.status === 'DISETUJUI' ? (p.status_laporan === 'SUDAH' ? 'SUDAH' : 'BELUM') : p.status;
 const lencana = (s, t) => `<span class="lb ${s}">${e(t || NAMA_STATUS[s] || s)}</span>`;
-const lencanaPj = p => p._sementara ? lencana('', 'Menyimpan…') : lencana(statusPj(p));
+const lencanaPj = p => p._sementara ? lencana('', 'Menyimpan…') : statusPj(p) === 'BELUM' && laporanPj(p.id_pengajuan).length ? lencana('BELUM', 'Dilaporkan Sebagian') : lencana(statusPj(p));
 const NAMA_JENIS = { OPERASIONAL: 'Operasional', SEWA: 'Sewa' };
 const periode = p => `${tgl(p.mulai_sewa)} – ${tgl(p.akhir_sewa)}`;
 

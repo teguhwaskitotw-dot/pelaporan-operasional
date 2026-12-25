@@ -56,6 +56,7 @@ function pulihkanLokal() { try { const o = JSON.parse(localStorage.getItem('po_d
 function gabung(j) {
   const g = (nama, kunci) => (j[nama] || []).forEach(b => { const i = D[nama].findIndex(x => x[kunci] === b[kunci]); if (i < 0) D[nama].push(b); else D[nama][i] = Object.assign({}, D[nama][i], b); });
   g('pengajuan', 'id_pengajuan'); g('laporan', 'id_laporan'); g('mutasi', 'referensi'); g('kategori', 'id_kategori'); g('users', 'id_user');
+  Object.keys(j.hapus || {}).forEach(k => { const f = k === 'mutasi' ? 'referensi' : 'id_laporan'; D[k] = D[k].filter(x => !j.hapus[k].includes(x[f])); });
   (j.users || []).forEach(u => { D.nama[u.id_user] = u.nama; if (u.id_user === D.user.id_user) D.user = u; });
   if (j.user) { D.user = j.user; D.nama[j.user.id_user] = j.user.nama; }
   if (j.v) D.v = j.v;
@@ -132,5 +133,8 @@ function mutasiSaldo() {
 }
 const kategori = id => D.kategori.find(k => k.id_kategori === id) || { nama_kategori: 'Kategori terhapus' };
 const pengajuanId = id => D.pengajuan.find(p => p.id_pengajuan === id);
-const laporanPj = id => D.laporan.find(l => l.id_pengajuan === id);
+/* Satu pengajuan operasional bisa punya beberapa laporan; urut dari yang paling awal. */
+const laporanPj = id => (ingat('lapPj', () => { const o = {}; D.laporan.forEach(l => (o[l.id_pengajuan] = o[l.id_pengajuan] || []).unshift(l)); return o; })[id]) || [];
+const terpakai = id => laporanPj(id).reduce((a, l) => a + l.total_terpakai, 0);
+const nomorLaporan = id => laporanPj(id).map(l => l.id_laporan).join(' ');
 const belumLapor = (id, jenis) => D.pengajuan.filter(p => p.status === 'DISETUJUI' && p.status_laporan === 'BELUM' && (!id || p.id_user === id) && (!jenis || p.jenis === jenis));

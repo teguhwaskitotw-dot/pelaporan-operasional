@@ -26,10 +26,10 @@ function buatXlsx(sheets) {
     ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, hal(s)])]);
 }
 function eksporExcel(rows) {
-  const lp = rows.map(p => laporanPj(p.id_pengajuan)).filter(Boolean), jam = s => s ? s.slice(0, 16) : '';
+  const lp = rows.flatMap(p => laporanPj(p.id_pengajuan)), jam = s => s ? s.slice(0, 16) : '';
   unduh(buatXlsx([
     { nama: 'Pengajuan', kolom: [['No. Pengajuan', 18], ['Tanggal', 17], ['Staff', 22], ['Jenis', 13], ['Kategori', 20], ['Keperluan', 40], ['Objek Sewa', 22], ['Mulai Sewa', 12], ['Akhir Sewa', 12], ['Nominal', 15], ['Terpakai', 15], ['Selisih', 15], ['Status', 12], ['Status Laporan', 18], ['Catatan Admin', 30], ['Diputuskan Oleh', 18], ['Diputuskan Pada', 17]],
-      baris: rows.map(p => { const l = laporanPj(p.id_pengajuan); return [p.id_pengajuan, jam(p.tanggal_pengajuan), D.nama[p.id_user] || '', NAMA_JENIS[p.jenis], kategori(p.id_kategori).nama_kategori, p.keperluan, p.objek_sewa, p.mulai_sewa, p.akhir_sewa, p.nominal, l ? l.total_terpakai : '', l ? l.selisih : '', NAMA_STATUS[p.status], p.status === 'DISETUJUI' ? NAMA_STATUS[p.status_laporan] : '', p.catatan_admin, D.nama[p.diputuskan_oleh] || '', jam(p.diputuskan_pada)]; }) },
+      baris: rows.map(p => { const l = laporanPj(p.id_pengajuan).length, pk = terpakai(p.id_pengajuan); return [p.id_pengajuan, jam(p.tanggal_pengajuan), D.nama[p.id_user] || '', NAMA_JENIS[p.jenis], kategori(p.id_kategori).nama_kategori, p.keperluan, p.objek_sewa, p.mulai_sewa, p.akhir_sewa, p.nominal, l ? pk : '', l ? p.nominal - pk : '', NAMA_STATUS[p.status], p.status === 'DISETUJUI' ? (l && p.status_laporan === 'BELUM' ? 'Dilaporkan Sebagian' : NAMA_STATUS[p.status_laporan]) : '', p.catatan_admin, D.nama[p.diputuskan_oleh] || '', jam(p.diputuskan_pada)]; }) },
     { nama: 'Laporan', kolom: [['No. Laporan', 18], ['No. Pengajuan', 18], ['Tanggal', 17], ['Staff', 22], ['Jenis', 13], ['Dana Disetujui', 16], ['Total Terpakai', 16], ['Selisih', 15], ['Keterangan', 44], ['Jumlah Bukti', 13]],
       baris: lp.map(l => [l.id_laporan, l.id_pengajuan, jam(l.tanggal_laporan), D.nama[l.id_user] || '', NAMA_JENIS[l.jenis], l.nominal_pengajuan, l.total_terpakai, l.selisih, l.keterangan, l.jumlah_bukti]) }
   ]), `Data Pelaporan ${hariIni()}.xlsx`);

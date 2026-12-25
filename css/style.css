@@ -58,6 +58,7 @@ main{padding:24px;display:flex;flex-direction:column;gap:24px;outline:0}
 .t:hover{opacity:.9}.t:active{transform:scale(.98)}.t[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 .t.g{background:var(--kartu);color:var(--teks);border-color:var(--teks)}.t.g:hover{background:var(--halus);opacity:1}.t.b{background:var(--tbl-bahaya);color:#fff}.t.s{min-height:36px;padding:6px 14px;font-size:12px;font-weight:600}.t.l{width:100%}
 .t.x{background:var(--kartu);color:var(--teks);border-color:var(--garis-isian)}
+.t.x.neg{color:var(--bahaya)}
 .teks-t{font-weight:600;font-size:12px;padding:8px 4px;color:var(--teks);text-underline-offset:3px}.teks-t:hover{text-decoration:underline}
 .bulat{width:40px;height:40px;border-radius:50%;border:1px solid var(--garis);background:var(--kartu);display:grid;place-items:center;position:relative;flex:none;transition:background .12s}.bulat:hover{background:var(--halus)}
 .bulat .titik{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--bahaya)}
@@ -97,6 +98,8 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bahaya)}
 .berkas{display:flex;align-items:center;gap:10px;border:1px solid var(--garis);border-radius:10px;background:var(--kartu);padding:10px;width:100%;text-align:left;position:relative;overflow:hidden}.berkas .kotak{width:32px;height:32px;border-radius:8px}.berkas .maju{position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--positif);animation:maju 1.1s infinite ease-in-out}@keyframes maju{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 .rinci{display:grid;gap:10px}.rinci>div{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.rinci dt{color:var(--teks2);font-size:12px;flex:none}.rinci dd{font-weight:500;text-align:right;overflow-wrap:anywhere}.rinci .penuh{display:block;border-top:1px solid var(--garis);padding-top:10px}.rinci .penuh dd{text-align:left;font-weight:400;margin-top:4px}
 .waktu{display:flex;flex-direction:column;gap:14px;border-left:2px solid var(--garis);margin-left:5px;padding-left:18px}.waktu li{position:relative}.waktu li::before{content:"";position:absolute;left:-24px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--teks)}.waktu li.h::before{background:var(--positif)}.waktu li.m::before{background:var(--bahaya)}
+/* Pratinjau bukti */
+.galeri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.galeri button{position:relative;aspect-ratio:4/3;border:1px solid var(--garis);border-radius:12px;overflow:hidden;background:var(--halus);transition:box-shadow .12s}.galeri button:only-child{grid-column:1/-1}.galeri button:hover{box-shadow:0 4px 16px rgba(0,0,0,.12)}.galeri img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.galeri .rangka{position:absolute;inset:0;border-radius:0}.galeri .tanpa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;color:var(--teks2)}.galeri .lb{position:absolute;left:8px;bottom:8px}
 /* Tabel -> daftar kartu di ponsel */
 .tbl{border:1px solid var(--garis);border-radius:18px;overflow:hidden;box-shadow:var(--bayang);background:var(--kartu)}
 .tbl .gulir{overflow-x:auto}

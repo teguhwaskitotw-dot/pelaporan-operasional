@@ -31,7 +31,7 @@ function gambar(paksa) {
   if (diMain || kotorMain) { segarDaftar(); } else pasang(main, kepala(h) + (_luring ? '<div class="luring">Tidak terhubung ke server. Menampilkan data terakhir.</div>' : '') + h.utama());
   if (h.panel && !(S.kotor && !ganti && !paksa && $('form', panel) && $('form', panel).dataset.kunci === kunciPanel())) { pasang(panel.firstElementChild, h.panel()); const f = $('form', panel); if (f) f.dataset.kunci = kunciPanel(); }
   if (ganti) { scrollTo(0, 0); if (!_panelBuka) tutupPanel(true); }
-  requestAnimationFrame(lukisGrafik);
+  requestAnimationFrame(lukisGrafik); pasangPratinjau();
 }
 const kunciPanel = () => [_kini, S.mode, S.pj, S.lap, S.ug, S.kt, S.kk].join('|');
 const $j = s => s.replace(/&#(\d+);/g, (m, c) => String.fromCharCode(c));
@@ -47,6 +47,7 @@ function daftarNotif() {
   const o = [];
   if (admin()) { D.pengajuan.filter(p => p.status === 'MENUNGGU').forEach(p => o.push({ w: p.updated_at || p.tanggal_pengajuan, a: 'bukaPj', x: p.id_pengajuan, j: `${D.nama[p.id_user]} mengajukan ${rp(p.nominal)}`, t: `${p.id_pengajuan} • ${tgl(p.tanggal_pengajuan)}` })); if (D.admin && D.admin.antrian) { const g = D.admin.antrian.filter(x => x.status === 'Gagal'); if (g.length) o.push({ w: g[0].dibuat_pada, a: 'keNotif', x: '', j: g.length + ' notifikasi gagal dikirim', t: g[0].respon }); } }
   else D.pengajuan.filter(p => p.status !== 'MENUNGGU' && p.diputuskan_pada).slice(0, 20).forEach(p => o.push({ w: p.diputuskan_pada, a: 'bukaPj', x: p.id_pengajuan, j: `${p.id_pengajuan} ${{ DISETUJUI: 'disetujui', DITOLAK: 'ditolak', REVISI: 'perlu direvisi' }[p.status]}`, t: p.status === 'DISETUJUI' ? (p.status_laporan === 'BELUM' ? 'Segera laporkan penggunaannya' : 'Sudah dilaporkan') : p.catatan_admin }));
+  if (!admin()) D.pengajuan.filter(p => p.catatan_laporan && statusPj(p) === 'BELUM').forEach(p => o.push({ w: p.updated_at, a: 'buatLaporan', x: p.id_pengajuan, j: `Pelaporan ${p.id_pengajuan} dibuka kembali`, t: p.catatan_laporan }));
   return o.sort((a, b) => a.w < b.w ? 1 : -1);
 }
 A.lonceng = () => { _lonceng = !_lonceng; if (_lonceng) { const n = daftarNotif(); S.dilihat = n[0] ? n[0].w : S.dilihat; try { localStorage.setItem('po_dilihat', S.dilihat || ''); } catch (er) { } } gambar(); };
@@ -68,7 +69,7 @@ A.lainnya = async () => { const p = NAV[D.user.peran].map(x => x[0]); await dial
 A.atur = x => { const i = x.indexOf('|'), k = x.slice(0, i), v = x.slice(i + 1); S[k] = k === 'pjMaks' ? +v : v; S.hal = {}; if (k === 'pjStatus') S.pj = ''; gambar(); };
 A.hal = x => { const [id, n] = x.split('|'); S.hal[id] = +n; if ($('#daftar') && H[_kini].daftar && _kini !== 'pengaturan') segarDaftar(); else gambar(true); };
 A.tema = () => { const g = document.documentElement.classList.toggle('gelap'); try { localStorage.setItem('po_tema', g ? 'gelap' : 'terang'); } catch (er) { } gambar(); };
-A.cari = () => dialog({ judul: 'Cari data', batal: 'Tutup', isi: `<label class="cari">${ik('search')}<input type="search" autofocus placeholder="Nomor, nama, atau keperluan" aria-label="Cari"></label><ul class="daftar" style="min-height:120px"></ul>`, siap: (d, tutup) => { const u = $('ul', d), i = $('input', d); i.oninput = () => { const q = i.value.trim(); u.innerHTML = q.length < 2 ? '' : D.pengajuan.filter(p => cocok(q, p.id_pengajuan, p.keperluan, p.objek_sewa, D.nama[p.id_user], (laporanPj(p.id_pengajuan) || {}).id_laporan)).slice(0, 12).map(p => `<li><button type="button" data-pj="${e(p.id_pengajuan)}"><span class="isi"><b class="tebal">${e(p.id_pengajuan)}</b><br><span class="kecil t2">${admin() ? e(D.nama[p.id_user]) + ' • ' : ''}${e(p.keperluan.slice(0, 60))}</span></span>${rpw(p.nominal)}</button></li>`).join('') || '<li class="t2" style="padding:16px 0">Tidak ditemukan.</li>'; }; u.onclick = ev => { const b = ev.target.closest('[data-pj]'); if (b) { tutup(null); A.bukaPj(b.dataset.pj); } }; } });
+A.cari = () => dialog({ judul: 'Cari data', batal: 'Tutup', isi: `<label class="cari">${ik('search')}<input type="search" autofocus placeholder="Nomor, nama, atau keperluan" aria-label="Cari"></label><ul class="daftar" style="min-height:120px"></ul>`, siap: (d, tutup) => { const u = $('ul', d), i = $('input', d); i.oninput = () => { const q = i.value.trim(); u.innerHTML = q.length < 2 ? '' : D.pengajuan.filter(p => cocok(q, p.id_pengajuan, p.keperluan, p.objek_sewa, D.nama[p.id_user], nomorLaporan(p.id_pengajuan))).slice(0, 12).map(p => `<li><button type="button" data-pj="${e(p.id_pengajuan)}"><span class="isi"><b class="tebal">${e(p.id_pengajuan)}</b><br><span class="kecil t2">${admin() ? e(D.nama[p.id_user]) + ' • ' : ''}${e(p.keperluan.slice(0, 60))}</span></span>${rpw(p.nominal)}</button></li>`).join('') || '<li class="t2" style="padding:16px 0">Tidak ditemukan.</li>'; }; u.onclick = ev => { const b = ev.target.closest('[data-pj]'); if (b) { tutup(null); A.bukaPj(b.dataset.pj); } }; } });
 
 /* ---------- Kejadian ---------- */
 document.addEventListener('click', ev => {
@@ -115,7 +116,7 @@ function masuk() {
 }
 A.keluar = async () => {
   if (D.siap && !await konfirmasi('Keluar dari aplikasi?', 'Data yang tersimpan di perangkat ini akan dihapus.', 'Keluar')) return;
-  api('keluar').catch(() => { }); setTimeout(() => { Sesi.hapus(); Object.keys(S.draf).forEach(k => delete S.draf[k]); Object.keys(KIRIM).forEach(k => delete KIRIM[k]); Object.assign(S, { pj: '', lap: '', rinci: '', staff: '', pilihStaff: '', kk: '', ug: '' }); history.replaceState(null, '', location.pathname + location.search); keLogin(''); }, 0);
+  api('keluar').catch(() => { }); setTimeout(() => { Sesi.hapus(); Object.keys(S.draf).forEach(k => delete S.draf[k]); Object.keys(KIRIM).forEach(k => delete KIRIM[k]); Object.keys(_bukti).forEach(k => { URL.revokeObjectURL(_bukti[k].url); delete _bukti[k]; }); Object.assign(S, { pj: '', lap: '', rinci: '', staff: '', pilihStaff: '', kk: '', ug: '' }); history.replaceState(null, '', location.pathname + location.search); keLogin(''); }, 0);
 };
 /* Buka aplikasi: data terakhir tampil seketika, lalu diperbarui diam-diam. */
 function buka() {

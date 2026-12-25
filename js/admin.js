@@ -41,6 +41,23 @@ A.putus = async x => {
   } catch (er) { toast(er.message, true); }
 };
 
+/* ---------- Hapus laporan & buka kembali pelaporan ---------- */
+const mintaAlasan = (judul, isi, ya, kelas) => dialog({ judul, ya, kelas, isi: `<p class="t2">${isi}</p>${isian('alasan', 'Alasan untuk staff', '<textarea id="i-alasan" name="alasan" maxlength="500" autofocus placeholder="Jelaskan apa yang perlu diperbaiki…"></textarea>')}`, periksa: v => v.alasan.trim() ? '' : 'Alasan wajib diisi.' });
+const tutupRincian = () => $$('dialog[open]').forEach(d => { d.close(); d.remove(); });
+A.hapusLap = async id => {
+  const l = D.laporan.find(x => x.id_laporan === id), v = await mintaAlasan(`Hapus ${id}?`, `${rp(l.total_terpakai)} akan dikembalikan ke Saldo ${NAMA_JENIS[l.jenis]} ${e(D.nama[l.id_user])}, dan ${e(l.id_pengajuan)} terbuka lagi untuk dilaporkan ulang.`, 'Hapus Laporan', 'b');
+  if (!v) return; tutupRincian(); if (S.rinci === id) S.rinci = l.id_pengajuan;
+  try {
+    await tulis('laporan.hapus', { id_laporan: id, alasan: v.alasan }, () => { D.laporan = D.laporan.filter(x => x.id_laporan !== id); D.mutasi = D.mutasi.filter(m => m.referensi !== id); D.pengajuan = D.pengajuan.map(p => p.id_pengajuan === l.id_pengajuan ? Object.assign({}, p, { status_laporan: 'BELUM' }) : p); });
+    toast(`${id} dihapus dan saldo dikembalikan.`);
+  } catch (er) { toast(er.message, true); }
+};
+A.bukaLapor = async id => {
+  const p = pengajuanId(id), v = await mintaAlasan(`Buka kembali ${id}?`, `${e(D.nama[p.id_user])} dapat menambah laporan lagi. Laporan yang sudah ada tetap berlaku; hapus laporan yang salah bila perlu.`, 'Buka Kembali');
+  if (!v) return; tutupRincian();
+  try { await tulis('laporan.buka', { id_pengajuan: id, catatan: v.alasan }, () => { D.pengajuan = D.pengajuan.map(x => x.id_pengajuan === id ? Object.assign({}, x, { status_laporan: 'BELUM', catatan_laporan: v.alasan }) : x); }); toast(`Pelaporan ${id} dibuka kembali.`); } catch (er) { toast(er.message, true); }
+};
+
 /* ---------- Data laporan & saldo staff ---------- */
 H['data-laporan'] = {
   peran: 'ADMIN', judul: () => 'Data Laporan', sub: 'Semua laporan penggunaan dana beserta buktinya.',
@@ -155,7 +172,7 @@ H.pengaturan = {
     const k = a.konfig;
     return `<form class="kol" style="gap:24px" data-f="wa" novalidate><div class="dua tumpuk" style="align-items:start"><div class="kartu"><div class="baris antara"><h2>WhatsApp (Fonnte)</h2>${lencana(k.adaToken ? 'hijau' : 'merah', k.adaToken ? 'Token terisi' : 'Belum terhubung')}</div>${centang('wa', 'Kirim notifikasi lewat WhatsApp', k.wa)}${isian('token', 'Token Fonnte', `<input id="i-token" name="token" type="password" autocomplete="off" placeholder="${e(k.token || 'Tempel token dari fonnte.com')}">`, 'Kosongkan bila tidak ingin mengubah token. Token disimpan di Script Properties, bukan di spreadsheet.')}<div class="dua">${isian('batch', 'Batch blast', `<select class="in" id="i-batch" name="batch">${opsi([['10', '10'], ['20', '20'], ['50', '50']], String(k.batch))}</select>`)}${isian('jeda', 'Jeda (detik)', inp('jeda', k.jeda, 'placeholder="3-8"'))}</div>${centang('email', 'Kirim juga lewat email (sesuai pilihan di bawah)', k.email)}</div>
     <div class="kartu"><h2>Uji koneksi</h2><button type="button" class="t g" data-a="cekPerangkat">Cek perangkat</button>${S.perangkat ? `<dl class="rinci"><div><dt>Nomor</dt><dd>${e(S.perangkat.nomor)}</dd></div><div><dt>Status</dt><dd>${lencana(/^connect/i.test(S.perangkat.status) ? 'hijau' : 'merah', /^connect/i.test(S.perangkat.status) ? 'Terhubung' : 'Terputus')}</dd></div><div><dt>Paket</dt><dd>${e(S.perangkat.paket)}</dd></div><div><dt>Sisa kuota</dt><dd>${e(S.perangkat.kuota)}</dd></div></dl>` : ''}${isian('nomorTes', 'Nomor tujuan tes', inp('nomorTes', D.user.no_whatsapp, 'inputmode="tel"'))}<button type="button" class="t" data-a="tesWa">${ik('send', 'k')}Kirim tes</button></div></div>
-    <div class="kartu"><h2>Notifikasi otomatis</h2>${Object.keys(k.matriks).map(x => { const m = k.matriks[x]; return `<details class="petak"><summary class="baris antara lipat" style="cursor:pointer"><span class="isi"><b class="tebal">${e(m.label)}</b><br><span class="kecil t2">Penerima: ${m.ke === 'Admin' ? 'semua admin aktif' : 'staff pengaju'} • ketuk untuk mengubah pesan</span></span><span class="baris" style="gap:16px">${centang('w_' + x, 'WA', m.wa)}${centang('e_' + x, 'Email', m.email)}</span></summary><textarea name="p_${x}" aria-label="Isi pesan ${e(m.label)}" style="min-height:170px;margin-top:12px">${e(m.pesan)}</textarea></details>`; }).join('')}<p class="kecil t2">Variabel: {no} {staff} {jenis} {nominal} {keperluan} {catatan} {saldo} {link} {nama}</p></div><button class="t" style="align-self:flex-start">Simpan pengaturan WhatsApp</button></form>`;
+    <div class="kartu"><h2>Notifikasi otomatis</h2>${Object.keys(k.matriks).map(x => { const m = k.matriks[x]; return `<details class="petak"><summary class="baris antara lipat" style="cursor:pointer"><span class="isi"><b class="tebal">${e(m.label)}</b><br><span class="kecil t2">Penerima: ${m.ke === 'Admin' ? 'semua admin aktif' : 'staff pengaju'} • ketuk untuk mengubah pesan</span></span><span class="baris" style="gap:16px">${centang('w_' + x, 'WA', m.wa)}${centang('e_' + x, 'Email', m.email)}</span></summary><textarea name="p_${x}" aria-label="Isi pesan ${e(m.label)}" style="min-height:170px;margin-top:12px">${e(m.pesan)}</textarea></details>`; }).join('')}<p class="kecil t2">Variabel: {no} {laporan} {staff} {jenis} {nominal} {keperluan} {catatan} {saldo} {link} {nama}</p></div><button class="t" style="align-self:flex-start">Simpan pengaturan WhatsApp</button></form>`;
   },
   log(a) {
     const b = a.log.filter(x => (!S.lgG || /^GAGAL/.test(x.hasil)) && cocok(S.lgCari, x.aksi, x.referensi, x.hasil, D.nama[x.id_user]));
